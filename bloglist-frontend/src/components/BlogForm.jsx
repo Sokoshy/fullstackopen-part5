@@ -1,18 +1,18 @@
-import { useState } from "react";
+import { useState } from 'react'
 
 const BlogForm = (props) => {
-  const [newBlog, setNewBlog] = useState({ title: "", author: "", url: "" });
+  const [newBlog, setNewBlog] = useState({ title: '', author: '', url: '' })
 
   const handleBlogChange = (event) => {
-    const { name, value } = event.target;
-    setNewBlog({ ...newBlog, [name]: value });
-  };
+    const { name, value } = event.target
+    setNewBlog({ ...newBlog, [name]: value })
+  }
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
-    await props.createBlog(newBlog);
-    setNewBlog({ title: "", author: "", url: "" });
-  };
+    event.preventDefault()
+    await props.createBlog(newBlog)
+    setNewBlog({ title: '', author: '', url: '' })
+  }
   return (
     <>
       <h2>Create new Blog</h2>
@@ -53,7 +53,7 @@ const BlogForm = (props) => {
         <button type="submit">create</button>
       </form>
     </>
-  );
-};
+  )
+}
 
-export default BlogForm;
+export default BlogForm

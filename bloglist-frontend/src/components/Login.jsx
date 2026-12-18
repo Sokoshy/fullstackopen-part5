@@ -1,4 +1,4 @@
-const Login= ({handleLogin, value, state}) => {
+const Login= ({ handleLogin, value, state }) => {
   // console.log(props);
   return (
     <>
@@ -30,4 +30,4 @@ const Login= ({handleLogin, value, state}) => {
   )
 }
 
-export default Login;
+export default Login

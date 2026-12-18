@@ -1,9 +1,9 @@
 const Notification = ({ variant, message }) => {
   if (message === null || variant === null) {
-    return null;
+    return null
   }
 
-  const role = variant === "error" ? "error" : "success";
+  const role = variant === 'error' ? 'error' : 'success'
 
   return (
     <div className={`${role}`}>
@@ -12,4 +12,4 @@ const Notification = ({ variant, message }) => {
   )
 }
 
-export default Notification;
+export default Notification

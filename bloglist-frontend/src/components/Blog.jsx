@@ -1,20 +1,20 @@
-import { useState } from "react";
+import { useState } from 'react'
 
 const Blog = ({ blog, addLike, removeBlog, canRemove }) => {
   const blogStyle = {
     paddingTop: 10,
     paddingLeft: 2,
-    border: "solid",
+    border: 'solid',
     borderWidth: 1,
     marginBottom: 5,
-  };
+  }
   const [visible, setVisible] = useState(false)
 
   const showWhenVisible = { display: visible ? '' : 'none' }
 
   const toggleVisibility = () => {
-    setVisible(!visible);
-  };
+    setVisible(!visible)
+  }
 
   const removeBtn = () => {
     return (
@@ -38,7 +38,7 @@ const Blog = ({ blog, addLike, removeBlog, canRemove }) => {
         {canRemove && removeBtn()}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Blog;
+export default Blog
