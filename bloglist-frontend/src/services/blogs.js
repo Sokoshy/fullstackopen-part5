@@ -5,7 +5,7 @@ let token = null;
 
 const setToken = (newToken) => {
   token = newToken ? `Bearer ${newToken}` : null;
-  console.log("setToken", token);
+  // console.log("setToken", token);
 };
 
 const getAll = async () => {
@@ -22,8 +22,23 @@ const create = async (newObject) => {
   return response.data;
 };
 
+const update = async (id, newObject) => {
+  const response = await axios.put(`${baseUrl}/${id}`, newObject);
+  return response.data;
+}
+
+const deleteBlog = async (id) => {
+  const config = {
+    headers: { Authorization: token },
+  };
+
+ await axios.delete(`${baseUrl}/${id}`, config);
+}
+
 export default {
   getAll,
   setToken,
   create,
+  update,
+  deleteBlog,
 };

@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Blog from "./components/Blog";
 import Notification from "./components/Notification";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Login from "./components/Login";
 import BlogForm from "./components/BlogForm";
+import Togglable from "./components/Togglable";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -12,6 +13,7 @@ const App = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [user, setUser] = useState(null);
+  const blogFormRef = useRef();
 
   useEffect(() => {
     blogService.getAll().then((blogs) => setBlogs(blogs));
@@ -35,18 +37,46 @@ const App = () => {
       // update: updates are queued (first in, first out), and each one is given
       // the result of the previous one instead of the stale snapshot.
       setBlogs(prev => prev.concat(createdBlog))
+      blogFormRef.current.toggleVisibility();
 
       setNotice({ variant: "success", message: `A new blog ${blog.title} by ${blog.author} added` });
       setTimeout(() => {
         setNotice({ variant: null, message: null });
       }, 5000);
     } catch (err) {
-
       setNotice({ variant: "error", message: err.response?.data?.error ?? "Something went wrong" });
       setTimeout(() => {
         setNotice({ variant: null, message: null });
       }, 5000);
-      console.log(err.response);
+    }
+  }
+
+  const addLike = async (blog) => {
+    try {
+      const updateBlog = await blogService.update(blog.id, {...blog, likes: blog.likes + 1})
+      setBlogs(prev => prev.map(b => b.id === updateBlog.id ? {...b , likes: updateBlog.likes} : b))
+    } catch (err) {
+      setNotice({ variant: "error", message: err.response?.data?.error ?? "Something went wrong" });
+      setTimeout(() => {
+        setNotice({ variant: null, message: null });
+      }, 5000);
+    }
+  }
+
+  const removeBlog = async (blog) => {
+    try {
+      await blogService.deleteBlog(blog.id);
+      setBlogs(prev => prev.filter(b => b.id !== blog.id ))
+    } catch (err) {
+      const status = err.response?.status
+      const message =
+        status === 401 ? "only the creator can delete this blog"
+        : status === 404 ? "this blog no longer exists"
+        : (err.response?.data?.error ?? "Something went wrong")
+      setNotice({ variant: "error", message: message });
+      setTimeout(() => {
+        setNotice({ variant: null, message: null });
+      }, 5000);
     }
   }
 
@@ -69,6 +99,12 @@ const App = () => {
     }
   };
 
+  const blogForm = () => (
+    <Togglable buttonLabel='create new blog' ref={blogFormRef}>
+      <BlogForm createBlog={addBlog} />
+    </Togglable>
+  )
+
   return (
     <div>
       <Notification variant={notice.variant} message={notice.message} />
@@ -83,7 +119,7 @@ const App = () => {
         <>
           <h2>blogs</h2>
           <p>
-            {user.name} logged in{" "}
+            {user.name} logged in
             <button
               onClick={() => {
                 window.localStorage.removeItem("loggedBlogappUser");
@@ -92,11 +128,13 @@ const App = () => {
               }}
             >
               logout
-            </button>{" "}
+            </button>
           </p>
-          <BlogForm createBlog={addBlog} />
-          {blogs.map((blog) => (
-            <Blog key={blog.id} blog={blog} />
+          {blogForm()}
+          {[...blogs]
+            .sort((a, b) => b.likes - a.likes)
+            .map((blog) => (
+              <Blog key={blog.id} blog={blog} addLike={addLike} removeBlog={removeBlog}  canRemove={blog.user.username === user.username} />
           ))}
         </>
       )}
