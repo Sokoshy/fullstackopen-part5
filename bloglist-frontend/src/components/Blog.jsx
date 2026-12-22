@@ -25,9 +25,9 @@ const Blog = ({ blog, addLike, removeBlog, canRemove }) => {
   }
 
   return (
-    <div style={blogStyle}>
+    <div className='blog' style={blogStyle}>
       <div>
-        <span>{blog.title}</span> <span>{blog.author}</span>
+        <span className='blog-title'>{blog.title}</span> <span>{blog.author}</span>
         {!visible && <button onClick={toggleVisibility}>view</button>}
         {visible && <button onClick={toggleVisibility}>hide</button>}
       </div>
