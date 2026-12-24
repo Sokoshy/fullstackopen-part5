@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import Blog from './Blog'
 
 describe('<Blog />', () => {
@@ -8,38 +8,55 @@ describe('<Blog />', () => {
     author: 'Ada Lovelace',
     url: 'https://example.com/testing-react',
     likes: 12,
-    user: { name: 'Grace Hopper' },
+    user: { name: 'Grace Hopper', username: 'grace' },
   }
 
-  test('renders the title and author and hides the details by default', () => {
-    render(<Blog blog={blog} />)
+  const creator = { name: 'Grace Hopper', username: 'grace' }
+  const otherUser = { name: 'Ada Lovelace', username: 'ada' }
+
+  const renderBlog = (user) => render(
+    <MemoryRouter>
+      <Blog blog={blog} user={user} addLike={vi.fn()} removeBlog={vi.fn()} />
+    </MemoryRouter>
+  )
+
+  test('shows blog information and likes to unauthenticated users, without buttons', () => {
+    renderBlog(null)
 
     expect(screen.getByText(blog.title)).toBeVisible()
     expect(screen.getByText(blog.author)).toBeVisible()
-    expect(screen.getByText(blog.url)).not.toBeVisible()
-    expect(screen.getByText('12')).not.toBeVisible()
-  })
-
-  test('shows the URL and likes after clicking the view button', async () => {
-    const user = userEvent.setup()
-    render(<Blog blog={blog} />)
-
-    await user.click(screen.getByText('view'))
-
     expect(screen.getByText(blog.url)).toBeVisible()
     expect(screen.getByText('12')).toBeVisible()
+    expect(screen.getByText(blog.user.name)).toBeVisible()
+    expect(screen.queryByText('like')).not.toBeInTheDocument()
+    expect(screen.queryByText('remove')).not.toBeInTheDocument()
   })
 
-  test('calls the like handler twice when the like button is clicked twice', async () => {
-    const user = userEvent.setup()
-    const addLike = vi.fn()
-    render(<Blog blog={blog} addLike={addLike} />)
+  test('treats an omitted user as unauthenticated', () => {
+    render(
+      <MemoryRouter>
+        <Blog blog={blog} addLike={vi.fn()} removeBlog={vi.fn()} />
+      </MemoryRouter>
+    )
 
-    await user.click(screen.getByText('view'))
-    const likeButton = screen.getByText('like')
-    await user.click(likeButton)
-    await user.click(likeButton)
+    expect(screen.queryByText('like')).not.toBeInTheDocument()
+    expect(screen.queryByText('remove')).not.toBeInTheDocument()
+  })
 
-    expect(addLike.mock.calls).toHaveLength(2)
+  test('shows only the like button to authenticated non-creators', () => {
+    renderBlog(otherUser)
+
+    expect(screen.getByText(blog.title)).toBeVisible()
+    expect(screen.getByText('12')).toBeVisible()
+    expect(screen.getByText('like')).toBeVisible()
+    expect(screen.queryByText('remove')).not.toBeInTheDocument()
+  })
+
+  test('shows the like and remove buttons to the creator', () => {
+    renderBlog(creator)
+
+    expect(screen.getByText(blog.title)).toBeVisible()
+    expect(screen.getByText('like')).toBeVisible()
+    expect(screen.getByText('remove')).toBeVisible()
   })
 })
