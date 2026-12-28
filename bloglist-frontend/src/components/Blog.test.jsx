@@ -24,10 +24,10 @@ describe('<Blog />', () => {
     renderBlog(null)
 
     expect(screen.getByText(blog.title)).toBeVisible()
-    expect(screen.getByText(blog.author)).toBeVisible()
+    expect(screen.getByText(`by ${blog.author}`)).toBeVisible()
     expect(screen.getByText(blog.url)).toBeVisible()
     expect(screen.getByText('12')).toBeVisible()
-    expect(screen.getByText(blog.user.name)).toBeVisible()
+    expect(screen.getByText(`Added by ${blog.user.name}`)).toBeVisible()
     expect(screen.queryByText('like')).not.toBeInTheDocument()
     expect(screen.queryByText('remove')).not.toBeInTheDocument()
   })

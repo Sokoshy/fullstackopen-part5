@@ -2,22 +2,21 @@ import { useState, useEffect } from 'react'
 import {
   Routes, Route, Link, useNavigate, useMatch
 } from 'react-router-dom'
+import { Container, Toolbar, AppBar, Button, Box, Typography } from '@mui/material'
 import Blog from './components/Blog'
 import Notification from './components/Notification'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import Login from './components/Login'
 import BlogForm from './components/BlogForm'
-// import Togglable from './components/Togglable'
 import BlogList from './components/BlogList'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [notice, setNotice] = useState({ variant: null, message: null })
+  const [notification, setNotification] = useState(null)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  // const blogFormRef = useRef()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -42,17 +41,20 @@ const App = () => {
       // update: updates are queued (first in, first out), and each one is given
       // the result of the previous one instead of the stale snapshot.
       setBlogs(prev => prev.concat(createdBlog))
-      // blogFormRef.current.toggleVisibility()
 
-      setNotice({ variant: 'success', message: `A new blog ${blog.title} by ${blog.author} added` })
+      setNotification({
+        text: `A new blog ${blog.title} by ${blog.author} added`, type: 'success'
+      })
       setTimeout(() => {
-        setNotice({ variant: null, message: null })
+        setNotification( null)
       }, 5000)
       navigate('/')
     } catch (err) {
-      setNotice({ variant: 'error', message: err.response?.data?.error ?? 'Something went wrong' })
+      setNotification({
+        text: err.response?.data?.error ?? 'Something went wrong', type: 'error'
+      })
       setTimeout(() => {
-        setNotice({ variant: null, message: null })
+        setNotification(null)
       }, 5000)
     }
   }
@@ -62,9 +64,9 @@ const App = () => {
       const updateBlog = await blogService.update(blog.id, { ...blog, likes: blog.likes + 1 })
       setBlogs(prev => prev.map(b => b.id === updateBlog.id ? { ...b , likes: updateBlog.likes } : b))
     } catch (err) {
-      setNotice({ variant: 'error', message: err.response?.data?.error ?? 'Something went wrong' })
+      setNotification({ text: err.response?.data?.error ?? 'Something went wrong', type: 'error' })
       setTimeout(() => {
-        setNotice({ variant: null, message: null })
+        setNotification(null)
       }, 5000)
     }
   }
@@ -79,9 +81,9 @@ const App = () => {
         status === 401 ? 'only the creator can delete this blog'
           : status === 404 ? 'this blog no longer exists'
             : (err.response?.data?.error ?? 'Something went wrong')
-      setNotice({ variant: 'error', message: message })
+      setNotification({  text: message, type: 'error' })
       setTimeout(() => {
-        setNotice({ variant: null, message: null })
+        setNotification(null)
       }, 5000)
     }
   }
@@ -99,18 +101,12 @@ const App = () => {
       setPassword('')
       navigate('/')
     } catch {
-      setNotice({ variant: 'error', message: 'Wrong username or password' } )
+      setNotification({ text: 'Wrong username or password', type: 'error' })
       setTimeout(() => {
-        setNotice({ variant: null, message: null })
+        setNotification(null)
       }, 5000)
     }
   }
-
-  // const blogForm = () => (
-  //   <Togglable buttonLabel='create new blog' ref={blogFormRef}>
-  //     <BlogForm createBlog={addBlog} />
-  //   </Togglable>
-  // )
 
   const match = useMatch('/blogs/:id')
 
@@ -120,29 +116,38 @@ const App = () => {
 
   // console.log(blog)
 
-  const padding = {
-    padding: 5,
-  }
+  const style = { '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }
 
   return (
-    <div>
-      <div>
-        <Link style={padding} to="/">blogs</Link>
-        {user && <Link style={padding} to="/create">new blogs</Link>}
-        {!user && <Link style={padding} to="/login">login</Link>}
-        {user && <button
-          onClick={() => {
-            window.localStorage.removeItem('loggedBlogappUser')
-            blogService.setToken(null)
-            setUser(null)
-            navigate('/')
-          }}
-        >
-          logout
-        </button>}
-      </div>
+    <Container>
 
-      <Notification variant={notice.variant} message={notice.message} />
+      <Box sx={{ flexGrow: 1 }}>
+        <AppBar position="static">
+          <Toolbar>
+            <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+              Blog App
+            </Typography>
+            <Button color='inherit' component={Link} to="/" sx={style}>Blogs</Button>
+
+            {user &&
+            <Button color='inherit' component={Link} to="/create" sx={style}>New blogs</Button>
+            }
+            {!user &&
+            <Button color='inherit' component={Link} to="/login" sx={style}>Login</Button>
+            }
+            {user &&
+              <Button color='inherit' onClick={() => {
+                window.localStorage.removeItem('loggedBlogappUser')
+                blogService.setToken(null)
+                setUser(null)
+                navigate('/')
+              }}
+              sx={style}>Logout</Button>}
+          </Toolbar>
+        </AppBar>
+      </Box>
+
+      <Notification notification={notification} />
 
       <Routes>
         <Route path='/blogs/:id' element={
@@ -156,7 +161,7 @@ const App = () => {
         <Route path='/' element={<BlogList blogs={blogs} user={user} />} />
         <Route path='/create' element={<BlogForm createBlog={addBlog} />} />
       </Routes>
-    </div>
+    </Container>
   )
 }
 

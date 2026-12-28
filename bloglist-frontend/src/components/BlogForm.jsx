@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TextField, Button }  from '@mui/material'
 
 const BlogForm = (props) => {
   const [newBlog, setNewBlog] = useState({ title: '', author: '', url: '' })
@@ -16,41 +17,34 @@ const BlogForm = (props) => {
   return (
     <>
       <h2>Create new Blog</h2>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>
-            title
-            <input
-              type="text"
-              name="title"
-              value={newBlog.title}
-              onChange={handleBlogChange}
-            />
-          </label>
+      <form onSubmit={handleSubmit} >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 , width: '50%' }}>
+          <TextField
+            label="title"
+            name="title"
+            value={newBlog.title}
+            onChange={handleBlogChange}
+            variant="outlined"
+            size="small"
+          />
+          <TextField
+            label="author"
+            name="author"
+            value={newBlog.author}
+            onChange={handleBlogChange}
+            variant="outlined"
+            size="small"
+          />
+          <TextField
+            label="url"
+            name="url"
+            value={newBlog.url}
+            onChange={handleBlogChange}
+            variant="outlined"
+            size="small"
+          />
         </div>
-        <div>
-          <label>
-            author
-            <input
-              type="text"
-              name="author"
-              value={newBlog.author}
-              onChange={handleBlogChange}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            url
-            <input
-              type="text"
-              name="url"
-              value={newBlog.url}
-              onChange={handleBlogChange}
-            />
-          </label>
-        </div>
-        <button type="submit">create</button>
+        <Button type="submit" variant="contained" style={{ marginTop: 10 }}>create</Button>
       </form>
     </>
   )
