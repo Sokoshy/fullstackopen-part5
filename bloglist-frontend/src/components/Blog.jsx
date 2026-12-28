@@ -4,25 +4,11 @@ import { useNavigate } from 'react-router-dom'
 
 
 const Blog = ({ blog, addLike, removeBlog, user }) => {
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    // border: 'solid',
-    // borderwidth: 1,
-    marginbottom: 5,
-  }
-  // const [visible, setVisible] = useState(false)
   const navigate = useNavigate()
 
   if(!blog) {
     return null
   }
-
-  //   const showWhenVisible = { display: visible ? '' : 'none' }
-  //
-  //   const toggleVisibility = () => {
-  //     setVisible(!visible)
-  //   }
 
   const removeBtn = () => {
     return (
